@@ -1,0 +1,52 @@
+name: Android APK
+on:
+  workflow_dispatch:
+  push:
+    branches: [android-tv]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      - name: Generate Android host if missing
+        run: |
+          if [ ! -d android ]; then
+            flutter create --platforms=android --org dev.ccloud --project-name ccloud_gui .
+          fi
+      - name: Configure TV launcher
+        run: |
+          python3 - <<'PY'
+          import xml.etree.ElementTree as ET
+          p='android/app/src/main/AndroidManifest.xml'
+          ns='http://schemas.android.com/apk/res/android'
+          ET.register_namespace('android',ns)
+          a=lambda k:'{'+ns+'}'+k
+          t=ET.parse(p)
+          r=t.getroot()
+          for name in ['android.hardware.touchscreen','android.software.leanback']:
+              if not any(x.get(a('name'))==name for x in r.findall('uses-feature')):
+                  ET.SubElement(r,'uses-feature',{a('name'):name,a('required'):'false'})
+          if not any(x.get(a('name'))=='android.permission.INTERNET' for x in r.findall('uses-permission')):
+              ET.SubElement(r,'uses-permission',{a('name'):'android.permission.INTERNET'})
+          for activity in r.findall('./application/activity'):
+              for f in activity.findall('intent-filter'):
+                  if any(x.get(a('name'))=='android.intent.category.LAUNCHER' for x in f.findall('category')):
+                      if not any(x.get(a('name'))=='android.intent.category.LEANBACK_LAUNCHER' for x in f.findall('category')):
+                          ET.SubElement(f,'category',{a('name'):'android.intent.category.LEANBACK_LAUNCHER'})
+          t.write(p,encoding='utf-8',xml_declaration=True)
+          PY
+      - run: flutter pub get
+      - run: flutter build apk --debug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ccloud-android-debug
+          path: build/app/outputs/flutter-apk/app-debug.apk
