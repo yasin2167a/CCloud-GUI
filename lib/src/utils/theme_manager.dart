@@ -6,7 +6,7 @@ enum AppTheme { system, light, dark }
 
 class ThemeManager with ChangeNotifier {
   static const String _themeKey = 'app_theme';
-  AppTheme _currentTheme = AppTheme.system;
+  AppTheme _currentTheme = AppTheme.dark;
 
   AppTheme get currentTheme => _currentTheme;
 
@@ -21,7 +21,7 @@ class ThemeManager with ChangeNotifier {
     if (themeValue.isNotEmpty) {
       _currentTheme = _parseTheme(themeValue);
     } else {
-      _currentTheme = AppTheme.system;
+      _currentTheme = AppTheme.dark;
     }
 
     notifyListeners();
@@ -61,16 +61,16 @@ class ThemeManager with ChangeNotifier {
     return ThemeData(
       useMaterial3: true,
       brightness: Brightness.light,
-      primaryColor: const Color(0xFF2196F3),
+      primaryColor: const Color(0xFFE50914),
       scaffoldBackgroundColor: const Color(0xFFF5F5F5),
       appBarTheme: AppBarTheme(
-        backgroundColor: const Color(0xFF2196F3),
+        backgroundColor: const Color(0xFFE50914),
         foregroundColor: Colors.white,
         elevation: 0,
       ),
       colorScheme:
           ColorScheme.fromSeed(
-            seedColor: const Color(0xFF2196F3),
+            seedColor: const Color(0xFFE50914),
             brightness: Brightness.light,
           ).copyWith(
             surfaceVariant: Colors.grey[200],
@@ -84,8 +84,8 @@ class ThemeManager with ChangeNotifier {
     return ThemeData(
       useMaterial3: true,
       brightness: Brightness.dark,
-      primaryColor: const Color(0xFF2196F3),
-      scaffoldBackgroundColor: const Color(0xFF121212),
+      primaryColor: const Color(0xFFE50914),
+      scaffoldBackgroundColor: const Color(0xFF101010),
       appBarTheme: AppBarTheme(
         backgroundColor: const Color(0xFF1E1E1E),
         foregroundColor: Colors.white,
@@ -93,7 +93,7 @@ class ThemeManager with ChangeNotifier {
       ),
       colorScheme:
           ColorScheme.fromSeed(
-            seedColor: const Color(0xFF2196F3),
+            seedColor: const Color(0xFFE50914),
             brightness: Brightness.dark,
           ).copyWith(
             surfaceVariant: const Color(0xFF2E2E2E),
