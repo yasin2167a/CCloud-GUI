@@ -53,7 +53,7 @@ class _MoviesScreenState extends State<MoviesScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       body: Padding(
-        padding: const EdgeInsets.all(20.0),
+        padding: EdgeInsets.all(MediaQuery.sizeOf(context).width < 700 ? 12 : 24),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -66,7 +66,10 @@ class _MoviesScreenState extends State<MoviesScreen> {
             ),
             const SizedBox(height: 24),
             // Filter and sort options
-            Row(
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              crossAxisAlignment: WrapCrossAlignment.center,
               children: [
                 // Genre filter button
                 Consumer<GenreProvider>(
@@ -96,7 +99,6 @@ class _MoviesScreenState extends State<MoviesScreen> {
                     );
                   },
                 ),
-                const SizedBox(width: 20),
                 // Sort filter dropdown
                 Consumer<MovieProvider>(
                   builder: (context, movieProvider, child) {
@@ -124,7 +126,6 @@ class _MoviesScreenState extends State<MoviesScreen> {
                     );
                   },
                 ),
-                const SizedBox(width: 20),
                 // Refresh button
                 IconButton(
                   icon: const Icon(Icons.refresh),
@@ -170,8 +171,8 @@ class _MoviesScreenState extends State<MoviesScreen> {
                   return LayoutBuilder(
                     builder: (context, constraints) {
                       // Calculate cross axis count based on available width
-                      final cardWidth = 200.0; // Increased card width
-                      final spacing = 20.0;
+                      final cardWidth = constraints.maxWidth < 700 ? 145.0 : 200.0; // Increased card width
+                      final spacing = constraints.maxWidth < 700 ? 10.0 : 20.0;
                       final crossAxisCount =
                           ((constraints.maxWidth + spacing) /
                                   (cardWidth + spacing))
@@ -185,8 +186,8 @@ class _MoviesScreenState extends State<MoviesScreen> {
                         gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                           crossAxisCount: count,
                           childAspectRatio: 0.68,
-                          crossAxisSpacing: 20,
-                          mainAxisSpacing: 20,
+                          crossAxisSpacing: spacing,
+                          mainAxisSpacing: spacing,
                         ),
                         itemCount:
                             movieProvider.movies.length +
