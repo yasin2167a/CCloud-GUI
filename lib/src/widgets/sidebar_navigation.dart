@@ -4,38 +4,20 @@ import '../navigation/app_screens.dart';
 
 class SidebarNavigation extends StatelessWidget {
   final GoRouter router;
-
   const SidebarNavigation({super.key, required this.router});
-
   @override
   Widget build(BuildContext context) {
-    final String currentRoute = GoRouterState.of(context).uri.toString();
-
+    final screens = AppScreen.values.where((s) => s.showInSidebar).toList();
+    final route = GoRouterState.of(context).uri.path;
+    final selected = screens.indexWhere((s) => s.route == route);
     return NavigationRail(
-      selectedIndex: _getSelectedIndex(currentRoute),
-      onDestinationSelected: (int index) {
-        final AppScreen screen = AppScreen.values[index];
-        router.go(screen.route);
-      },
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+      selectedIndex: selected < 0 ? null : selected,
+      onDestinationSelected: (index) => router.go(screens[index].route),
       labelType: NavigationRailLabelType.all,
-      destinations: AppScreen.values
-          .where((screen) => screen.showInSidebar)
-          .map(
-            (screen) => NavigationRailDestination(
-              icon: Icon(screen.icon),
-              label: Text(screen.title),
-            ),
-          )
-          .toList(),
+      destinations: screens.map((s) => NavigationRailDestination(
+        icon: Icon(s.icon), label: Text(s.title),
+      )).toList(),
     );
-  }
-
-  int _getSelectedIndex(String currentRoute) {
-    for (int i = 0; i < AppScreen.values.length; i++) {
-      if (AppScreen.values[i].route == currentRoute.split('?').first) {
-        return i;
-      }
-    }
-    return 0;
   }
 }
