@@ -3,6 +3,9 @@ on:
   workflow_dispatch:
   push:
     branches: [android-tv]
+concurrency:
+  group: android-apk-${{ github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
@@ -45,6 +48,25 @@ jobs:
           t.write(p,encoding='utf-8',xml_declaration=True)
           PY
       - run: flutter pub get
+      - name: Align volume controller Java and Kotlin targets
+        run: |
+          python3 - <<'PY'
+          import json, pathlib, re
+          from urllib.parse import urlparse, unquote
+          config = pathlib.Path('.dart_tool/package_config.json').resolve()
+          packages = json.loads(config.read_text())['packages']
+          pkg = next(p for p in packages if p['name'] == 'volume_controller')
+          uri = urlparse(pkg['rootUri'])
+          root = pathlib.Path(unquote(uri.path)) if uri.scheme == 'file' else (config.parent / unquote(pkg['rootUri'])).resolve()
+          gradle = root / 'android' / 'build.gradle'
+          source = gradle.read_text()
+          source += """
+          tasks.withType(org.jetbrains.kotlin.gradle.tasks.KotlinCompile).configureEach {
+              kotlinOptions.jvmTarget = '11'
+          }
+          """
+          gradle.write_text(source)
+          PY
       - run: flutter build apk --debug
       - uses: actions/upload-artifact@v4
         with:
