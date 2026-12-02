@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'tv_focus_card.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../models/media_item.dart';
 import '../utils/storage_utils.dart';
@@ -54,6 +55,7 @@ class _MediaCardState extends State<MediaCard>
     } else {
       await StorageUtils.addToFavorites(widget.mediaItem);
     }
+    if (!mounted) return;
     setState(() {
       _isFavorite = !_isFavorite;
     });
@@ -96,8 +98,8 @@ class _MediaCardState extends State<MediaCard>
       },
       child: ScaleTransition(
         scale: _scaleAnimation,
-        child: GestureDetector(
-          onTap: widget.onTap,
+        child: TvFocusCard(
+          onPressed: widget.onTap,
           child: Container(
             height: 320,
             width: 220,
@@ -343,10 +345,10 @@ class _MediaCardState extends State<MediaCard>
                     Positioned(
                       top: 15,
                       left: 15,
-                      child: GestureDetector(
-                        onTap: _toggleFavorite,
+                      child: TvFocusCard(
+                        onPressed: _toggleFavorite,
                         child: AnimatedOpacity(
-                          opacity: _isHovered ? 1.0 : 0.0,
+                          opacity: 1.0,
                           duration: const Duration(milliseconds: 200),
                           child: Container(
                             padding: const EdgeInsets.all(10),
